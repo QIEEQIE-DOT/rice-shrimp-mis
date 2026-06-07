@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}客户管理 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>👥 客户管理</h1>
+        <span class="breadcrumb">核心管理 / 客户管理</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新</button>
+        <a href="/api/export/customers" class="btn btn-outline btn-sm">📥 导出CSV</a>
+    </div>
+</div>
+
+<!-- 客户统计卡片 -->
+<div class="stat-cards">
+    <div class="stat-card">
+        <div class="stat-icon green">👥</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-label">客户总数</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">🏪</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.b_count }}</div>
+            <div class="stat-label">B端商户</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">👤</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.c_count }}</div>
+            <div class="stat-label">C端消费者</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">💰</div>
+        <div class="stat-info">
+            <div class="stat-value">¥{{ "%.0f"|format(stats.total_spent) }}</div>
+            <div class="stat-label">累计消费额</div>
+            <div class="stat-sub">人均 ¥{{ "%.0f"|format(stats.avg_spent) }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span>📋 客户档案 ({{ customers|length }} 条)</span>
+        <div class="search-box">
+            <input type="text" placeholder="搜索客户姓名/类型/偏好..." onkeyup="filterTable('custTable', this.value)">
+        </div>
+    </div>
+    <div class="card-body scrollable" style="max-height:550px;">
+        <table class="data-table" id="custTable">
+            <thead>
+                <tr>
+                    <th>客户编号</th><th>姓名</th><th>类型</th><th>手机号</th>
+                    <th>省份</th><th>偏好品类</th><th>购买次数</th><th>累计消费</th>
+                    <th>平均客单价</th><th>最近购买</th><th>会员等级</th><th>标签</th><th>备注</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in customers %}
+                <tr>
+                    <td><strong>{{ c['客户编号'] }}</strong></td>
+                    <td>{{ c['客户姓名'] }}</td>
+                    <td>
+                        {% if 'B端' in c['客户类型'] %}
+                        <span class="badge badge-info">{{ c['客户类型'] }}</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ c['客户类型'] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c['手机号'] }}</td>
+                    <td>{{ c['省份'] }}</td>
+                    <td>{{ c['偏好品类'] }}</td>
+                    <td>{{ c['累计购买次数'] }}</td>
+                    <td><strong>¥{{ "%.0f"|format(c['累计消费金额_元']) }}</strong></td>
+                    <td>¥{{ "%.0f"|format(c['平均客单价_元']) }}</td>
+                    <td>{{ c['最近购买时间'] }}</td>
+                    <td>
+                        {% if '钻石' in c['会员等级'] %}
+                        <span class="badge badge-info">💎 {{ c['会员等级'] }}</span>
+                        {% elif '金卡' in c['会员等级'] %}
+                        <span class="badge badge-warning">🥇 {{ c['会员等级'] }}</span>
+                        {% elif '银卡' in c['会员等级'] %}
+                        <span class="badge badge-secondary">🥈 {{ c['会员等级'] }}</span>
+                        {% else %}
+                        <span class="badge badge-secondary">{{ c['会员等级'] }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c['标签'] }}</td>
+                    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ c['备注'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable(tableId, keyword) {
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(keyword.toLowerCase()) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

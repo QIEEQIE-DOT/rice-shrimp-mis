@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}系统首页 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📊 系统仪表盘</h1>
+        <span class="breadcrumb">首页 / 数据概览</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新数据</button>
+        <button class="btn btn-outline btn-sm" onclick="window.open('/api/import','_blank')">📥 导入数据</button>
+    </div>
+</div>
+
+<!-- 统计卡片 -->
+<div class="stat-cards">
+    <div class="stat-card">
+        <div class="stat-icon green">🌾</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ prod_count }}</div>
+            <div class="stat-label">生产数据记录</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">📦</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ order_count }}</div>
+            <div class="stat-label">电商订单</div>
+            <div class="stat-sub">今日 {{ today_orders }} 单</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">👥</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ cust_count }}</div>
+            <div class="stat-label">注册客户</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">🔧</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ svc_count }}</div>
+            <div class="stat-label">技术服务工单</div>
+            <div class="stat-sub">待处理 {{ pending_svc }} 件</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">⚠️</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ active_alerts }}</div>
+            <div class="stat-label">活跃预警</div>
+        </div>
+    </div>
+</div>
+
+<!-- 活跃预警横幅 -->
+{% if active_alerts > 0 %}
+<div class="alert-banner {% if active_alerts > 5 %}danger{% endif %}">
+    <span class="alert-icon">🚨</span>
+    <span class="alert-text">
+        当前有 <strong>{{ active_alerts }}</strong> 条活跃预警需要处理！
+        请前往 <a href="/production" style="color:var(--danger);font-weight:600;">生产管理页面</a> 查看详情。
+    </span>
+</div>
+{% endif %}
+
+<div class="grid-2">
+    <!-- 近7日订单趋势 -->
+    <div class="card">
+        <div class="card-header">📈 近7日订单趋势</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="orderTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 平台订单分布 -->
+    <div class="card">
+        <div class="card-header">🛒 各平台订单分布</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="platformChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 销量TOP5产品 -->
+    <div class="card">
+        <div class="card-header">🏆 销量TOP5产品</div>
+        <div class="card-body">
+            <table class="data-table">
+                <thead>
+                    <tr><th>排名</th><th>商品名称</th><th>总销量</th></tr>
+                </thead>
+                <tbody>
+                    {% for p in top_products %}
+                    <tr>
+                        <td><strong>#{{ loop.index }}</strong></td>
+                        <td>{{ p['商品名称'] }}</td>
+                        <td><span class="badge badge-success">{{ p['total_qty'] }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 库存告急 -->
+    <div class="card">
+        <div class="card-header">⚠️ 库存预警</div>
+        <div class="card-body">
+            {% if low_stock %}
+            <table class="data-table">
+                <thead>
+                    <tr><th>商品名称</th><th>当前库存</th><th>安全库存</th><th>状态</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in low_stock %}
+                    <tr class="row-danger">
+                        <td>{{ item['商品名称'] }}</td>
+                        <td>{{ item['当前库存'] }}</td>
+                        <td>{{ item['安全库存'] }}</td>
+                        <td><span class="badge badge-danger">库存告急</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:var(--primary);text-align:center;padding:20px;">✅ 所有商品库存充足</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 今日概览 -->
+<div class="card">
+    <div class="card-header">📋 今日运营概览 ({{ order_trend[-1].date if order_trend else '' }})</div>
+    <div class="card-body">
+        <div class="grid-3">
+            <div style="text-align:center;padding:16px;">
+                <div style="font-size:32px;font-weight:700;color:var(--primary);">{{ today_orders }}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">今日订单数</div>
+            </div>
+            <div style="text-align:center;padding:16px;">
+                <div style="font-size:32px;font-weight:700;color:var(--accent);">¥{{ "%.2f"|format(today_amount) }}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">今日销售额</div>
+            </div>
+            <div style="text-align:center;padding:16px;">
+                <div style="font-size:32px;font-weight:700;color:var(--info);">{{ active_alerts }}</div>
+                <div style="font-size:13px;color:var(--text-secondary);">待处理预警</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 订单趋势图
+const trendCtx = document.getElementById('orderTrendChart').getContext('2d');
+new Chart(trendCtx, {
+    type: 'line',
+    data: {
+        labels: [{% for d in order_trend %}'{{ d.date[-5:] }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            label: '订单数',
+            data: [{% for d in order_trend %}{{ d.count }}{% if not loop.last %},{% endif %}{% endfor %}],
+            borderColor: '#2d8a4e',
+            backgroundColor: 'rgba(45,138,78,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+        }, {
+            label: '销售额(元)',
+            data: [{% for d in order_trend %}{{ d.amount }}{% if not loop.last %},{% endif %}{% endfor %}],
+            borderColor: '#e67e22',
+            backgroundColor: 'rgba(230,126,34,0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            yAxisID: 'y1',
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+            y: { beginAtZero: true, title: { display: true, text: '订单数' } },
+            y1: { position: 'right', beginAtZero: true, title: { display: true, text: '销售额(元)' }, grid: { drawOnChartArea: false } }
+        }
+    }
+});
+
+// 平台分布图
+const platformCtx = document.getElementById('platformChart').getContext('2d');
+new Chart(platformCtx, {
+    type: 'doughnut',
+    data: {
+        labels: [{% for p in platform_dist %}'{{ p['平台'] }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for p in platform_dist %}{{ p['cnt'] }}{% if not loop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#2d8a4e','#3498db','#e67e22','#9b59b6','#1abc9c','#e74c3c'],
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+{% endblock %}

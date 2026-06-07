@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}生产管理 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🌾 生产管理</h1>
+        <span class="breadcrumb">核心管理 / 生产管理</span>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新</button>
+</div>
+
+<!-- 活跃预警横幅 -->
+{% set pending_alerts = alerts | selectattr('处理状态', 'in', ['待处理','处理中']) | list %}
+{% if pending_alerts %}
+<div class="alert-banner danger">
+    <span class="alert-icon">🚨</span>
+    <span class="alert-text">
+        <strong>⚠️ 系统预警：</strong>
+        {% for a in pending_alerts[:3] %}
+        【{{ a['预警等级'] }}】{{ a['关联塘口'] }} {{ a['预警类型'] }} — {{ a['预警时间'] }}<br>
+        {% endfor %}
+        {% if pending_alerts|length > 3 %}
+        ...还有 {{ pending_alerts|length - 3 }} 条预警待处理
+        {% endif %}
+    </span>
+</div>
+{% endif %}
+
+<!-- 塘口状态卡片 -->
+<div class="stat-cards">
+    {% for pond in pond_stats %}
+    <div class="stat-card">
+        <div class="stat-icon green">🏷️</div>
+        <div class="stat-info">
+            <div class="stat-value" style="font-size:16px;">{{ pond['塘口编号'] }}</div>
+            <div class="stat-label">均温 {{ pond['avg_temp'] }}℃ | 溶氧 {{ pond['avg_do'] }}mg/L</div>
+            <div class="stat-sub">pH {{ pond['avg_ph'] }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Tab切换 -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('env')">🌡️ 环境监测</button>
+    <button class="tab-btn" onclick="switchTab('weather')">🌤️ 气象数据</button>
+    <button class="tab-btn" onclick="switchTab('alerts')">⚠️ 预警管理</button>
+    <button class="tab-btn" onclick="switchTab('abnormal')">🔴 异常记录</button>
+</div>
+
+<!-- 环境监测 -->
+<div id="tab-env" class="tab-content active">
+    <div class="card">
+        <div class="card-header">
+            <span>📋 塘口环境监测数据</span>
+            <div class="search-box">
+                <input type="text" placeholder="搜索塘口..." onkeyup="filterTable('envTable', this.value)">
+            </div>
+        </div>
+        <div class="card-body scrollable" style="max-height:500px;">
+            <table class="data-table" id="envTable">
+                <thead>
+                    <tr>
+                        <th>记录时间</th><th>塘口</th><th>水温℃</th><th>溶解氧mg/L</th>
+                        <th>pH值</th><th>氨氮mg/L</th><th>亚硝酸盐</th><th>水位cm</th>
+                        <th>投喂量kg</th><th>饲料</th><th>状态</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in prod_data %}
+                    <tr class="{% if row['是否异常'] == '是' %}row-danger{% endif %}">
+                        <td>{{ row['记录时间'] }}</td>
+                        <td><strong>{{ row['塘口编号'] }}</strong></td>
+                        <td>{{ row['水温_℃'] }}</td>
+                        <td>
+                            {% set do = (row['溶解氧_mgL'] | float) %}
+                            {% if do < 3.0 %}
+                            <span style="color:red;font-weight:bold;">{{ "%.2f"|format(do) }} ⚠️</span>
+                            {% elif do < 5.0 %}
+                            <span style="color:orange;">{{ "%.2f"|format(do) }}</span>
+                            {% else %}
+                            {{ "%.2f"|format(do) }}
+                            {% endif %}
+                        </td>
+                        <td>{{ row['pH值'] }}</td>
+                        <td>
+                            {% set an = (row['氨氮_mgL'] | float) %}
+                            {% if an > 0.2 %}
+                            <span style="color:red;font-weight:bold;">{{ "%.3f"|format(an) }} ⚠️</span>
+                            {% else %}
+                            {{ "%.3f"|format(an) }}
+                            {% endif %}
+                        </td>
+                        <td>{{ row['亚硝酸盐_mgL'] }}</td>
+                        <td>{{ row['水位_cm'] }}</td>
+                        <td>{{ row['投喂量_kg'] }}</td>
+                        <td>{{ row['饲料类型'] }}</td>
+                        <td>
+                            {% if row['是否异常'] == '是' %}
+                            <span class="badge badge-danger">异常</span>
+                            {% else %}
+                            <span class="badge badge-success">正常</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 气象数据 -->
+<div id="tab-weather" class="tab-content">
+    <div class="card">
+        <div class="card-header">🌤️ 近期气象数据</div>
+        <div class="card-body">
+            <table class="data-table">
+                <thead>
+                    <tr><th>日期</th><th>天气</th><th>最高温℃</th><th>最低温℃</th><th>湿度%</th><th>风速级</th><th>风向</th><th>降水量mm</th><th>气压hPa</th><th>紫外线</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in weather_data %}
+                    <tr>
+                        <td>{{ row['日期'] }}</td>
+                        <td>{{ row['天气'] }}</td>
+                        <td>{{ row['最高温度_℃'] }}</td>
+                        <td>{{ row['最低温度_℃'] }}</td>
+                        <td>{{ row['湿度_%'] }}</td>
+                        <td>{{ row['风速_级'] }}</td>
+                        <td>{{ row['风向'] }}</td>
+                        <td>{{ row['降水量_mm'] }}</td>
+                        <td>{{ row['气压_hPa'] }}</td>
+                        <td>{{ row['紫外线指数'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 预警管理 -->
+<div id="tab-alerts" class="tab-content">
+    <div class="card">
+        <div class="card-header">
+            <span>⚠️ 预警记录 — 共 {{ alerts|length }} 条</span>
+            <div>
+                <span class="badge badge-danger">红色预警</span>
+                <span class="badge badge-warning">橙色预警</span>
+                <span class="badge badge-info">黄色预警</span>
+                <span class="badge badge-secondary">蓝色提醒</span>
+            </div>
+        </div>
+        <div class="card-body scrollable" style="max-height:500px;">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>预警编号</th><th>时间</th><th>类型</th><th>等级</th>
+                        <th>塘口</th><th>详情</th><th>状态</th><th>处理人</th><th>处理措施</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in alerts %}
+                    {% set is_pending = row['处理状态'] in ['待处理','处理中'] %}
+                    <tr class="{% if is_pending %}row-warning{% endif %}">
+                        <td><strong>{{ row['预警编号'] }}</strong></td>
+                        <td>{{ row['预警时间'] }}</td>
+                        <td>{{ row['预警类型'] }}</td>
+                        <td>
+                            {% if '红色' in row['预警等级'] %}
+                            <span class="badge badge-danger">{{ row['预警等级'] }}</span>
+                            {% elif '橙色' in row['预警等级'] %}
+                            <span class="badge badge-warning">{{ row['预警等级'] }}</span>
+                            {% else %}
+                            <span class="badge badge-info">{{ row['预警等级'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row['关联塘口'] }}</td>
+                        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ row['预警详情'] }}</td>
+                        <td>
+                            {% if row['处理状态'] == '待处理' %}
+                            <span class="badge badge-danger">待处理</span>
+                            {% elif row['处理状态'] == '处理中' %}
+                            <span class="badge badge-warning">处理中</span>
+                            {% else %}
+                            <span class="badge badge-success">已处理</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ row['处理人'] }}</td>
+                        <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ row['处理措施'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 异常记录 -->
+<div id="tab-abnormal" class="tab-content">
+    <div class="card">
+        <div class="card-header">🔴 最近异常记录 ({{ abnormal_data|length }} 条)</div>
+        <div class="card-body">
+            <table class="data-table">
+                <thead>
+                    <tr><th>时间</th><th>塘口</th><th>水温℃</th><th>溶解氧mg/L</th><th>pH</th><th>氨氮</th><th>亚硝酸盐</th><th>问题分析</th></tr>
+                </thead>
+                <tbody>
+                    {% for row in abnormal_data %}
+                    <tr class="row-danger">
+                        <td>{{ row['记录时间'] }}</td>
+                        <td><strong>{{ row['塘口编号'] }}</strong></td>
+                        <td>{{ row['水温_℃'] }}</td>
+                        <td style="color:red;font-weight:bold;">{{ row['溶解氧_mgL'] }}</td>
+                        <td>{{ row['pH值'] }}</td>
+                        <td>{{ row['氨氮_mgL'] }}</td>
+                        <td>{{ row['亚硝酸盐_mgL'] }}</td>
+                        <td>
+                            {% set do2 = (row['溶解氧_mgL'] | float) %}
+                            {% set an2 = (row['氨氮_mgL'] | float) %}
+                            {% set ph2 = (row['pH值'] | float) %}
+                            {% if do2 < 3.0 %}
+                            ⚠️ 溶氧过低，建议立即增氧
+                            {% elif an2 > 0.2 %}
+                            ⚠️ 氨氮超标，建议换水+投放EM菌
+                            {% elif ph2 < 6.5 %}
+                            ⚠️ pH偏低，建议撒生石灰调节
+                            {% elif ph2 > 9.0 %}
+                            ⚠️ pH偏高，建议用有机酸调节
+                            {% else %}
+                            ⚠️ 多项指标异常
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+}
+function filterTable(tableId, keyword) {
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(keyword.toLowerCase()) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

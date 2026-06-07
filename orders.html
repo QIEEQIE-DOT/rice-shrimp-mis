@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}订单库存 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📦 订单与库存管理</h1>
+        <span class="breadcrumb">核心管理 / 订单库存</span>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新</button>
+</div>
+
+<!-- 平台汇总 -->
+<div class="stat-cards">
+    {% for p in platform_summary %}
+    <div class="stat-card">
+        <div class="stat-icon blue">🛒</div>
+        <div class="stat-info">
+            <div class="stat-value" style="font-size:16px;">{{ p['平台'] }}</div>
+            <div class="stat-label">{{ p['订单数'] }} 单 | ¥{{ "%.0f"|format(p['总金额']) }}</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('orders')">📋 订单列表</button>
+    <button class="tab-btn" onclick="switchTab('inventory')">📊 库存管理</button>
+</div>
+
+<!-- 订单列表 -->
+<div id="tab-orders" class="tab-content active">
+    <div class="card">
+        <div class="card-header">
+            <span>📋 电商订单汇总 ({{ orders|length }} 条)</span>
+            <div class="search-box">
+                <input type="text" placeholder="搜索订单/商品/平台..." onkeyup="filterTable('orderTable', this.value)">
+            </div>
+        </div>
+        <div class="card-body scrollable" style="max-height:550px;">
+            <table class="data-table" id="orderTable">
+                <thead>
+                    <tr>
+                        <th>订单编号</th><th>下单时间</th><th>平台</th><th>商品名称</th>
+                        <th>单价</th><th>数量</th><th>实付金额</th><th>支付方式</th>
+                        <th>物流状态</th><th>收货省份</th><th>备注</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><strong>{{ o['订单编号'] }}</strong></td>
+                        <td>{{ o['下单时间'] }}</td>
+                        <td>
+                            {% set platform = o['平台'] %}
+                            <span class="badge {% if '淘宝' in platform %}badge-danger{% elif '京东' in platform %}badge-info{% elif '拼多多' in platform %}badge-warning{% elif '微信' in platform %}badge-success{% elif '抖音' in platform %}badge-secondary{% else %}badge-info{% endif %}">
+                                {{ platform }}
+                            </span>
+                        </td>
+                        <td>{{ o['商品名称'] }}</td>
+                        <td>¥{{ o['单价_元'] }}</td>
+                        <td>{{ o['数量'] }}</td>
+                        <td><strong>¥{{ o['实付金额_元'] }}</strong></td>
+                        <td>{{ o['支付方式'] }}</td>
+                        <td>
+                            {% if o['物流状态'] == '已完成' %}
+                            <span class="badge badge-success">已完成</span>
+                            {% elif o['物流状态'] == '已签收' %}
+                            <span class="badge badge-info">已签收</span>
+                            {% elif o['物流状态'] == '已发货' %}
+                            <span class="badge badge-info">已发货</span>
+                            {% elif o['物流状态'] == '待发货' %}
+                            <span class="badge badge-warning">待发货</span>
+                            {% else %}
+                            <span class="badge badge-danger">已取消</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ o['收货省份'] }}</td>
+                        <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ o['备注'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 库存管理 -->
+<div id="tab-inventory" class="tab-content">
+    <div class="card">
+        <div class="card-header">📊 库存概览</div>
+        <div class="card-body">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>商品名称</th><th>SKU</th><th>类别</th><th>当前库存</th>
+                        <th>安全库存</th><th>最大库存</th><th>库存水位</th><th>状态</th>
+                        <th>仓库</th><th>供应商</th><th>保质期至</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in inventory %}
+                    {% set ratio = (item['当前库存'] / item['最大库存'] * 100) if item['最大库存'] > 0 else 0 %}
+                    <tr class="{% if item['库存状态'] == '库存告急' %}row-danger{% elif item['库存状态'] == '库存偏低' %}row-warning{% endif %}">
+                        <td><strong>{{ item['商品名称'] }}</strong></td>
+                        <td>{{ item['SKU编码'] }}</td>
+                        <td>{{ item['商品类别'] }}</td>
+                        <td>{{ item['当前库存'] }} {{ item['单位'] }}</td>
+                        <td>{{ item['安全库存'] }}</td>
+                        <td>{{ item['最大库存'] }}</td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill {% if ratio > 60 %}green{% elif ratio > 30 %}orange{% else %}red{% endif %}" style="width:{{ ratio }}%"></div>
+                            </div>
+                            <small>{{ "%.0f"|format(ratio) }}%</small>
+                        </td>
+                        <td>
+                            {% if item['库存状态'] == '库存告急' %}
+                            <span class="badge badge-danger">{{ item['库存状态'] }}</span>
+                            {% elif item['库存状态'] == '库存偏低' %}
+                            <span class="badge badge-warning">{{ item['库存状态'] }}</span>
+                            {% else %}
+                            <span class="badge badge-success">{{ item['库存状态'] }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ item['存储仓库'] }}</td>
+                        <td>{{ item['供应商'] }}</td>
+                        <td>{{ item['保质期至'] }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('tab-' + tabName).classList.add('active');
+}
+function filterTable(tableId, keyword) {
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(keyword.toLowerCase()) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

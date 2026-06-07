@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}智慧稻虾种养MIS系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="topbar">
+        <div class="logo">
+            <span class="icon">🦐</span>
+            <span>智慧稻虾种养管理信息系统</span>
+        </div>
+        <div class="user-info">
+            <span class="badge">🟢 系统运行中</span>
+            <span>📅 {{ current_time or '' }}</span>
+            <span>👤 管理员</span>
+        </div>
+    </div>
+
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="nav-section">核心管理</div>
+        <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+            <span class="nav-icon">📊</span> 系统首页
+        </a>
+        <a href="/production" class="nav-item {% if request.path == '/production' %}active{% endif %}">
+            <span class="nav-icon">🌾</span> 生产管理
+        </a>
+        <a href="/orders" class="nav-item {% if request.path == '/orders' %}active{% endif %}">
+            <span class="nav-icon">📦</span> 订单库存
+        </a>
+        <a href="/customers" class="nav-item {% if request.path == '/customers' %}active{% endif %}">
+            <span class="nav-icon">👥</span> 客户管理
+        </a>
+        
+        <div class="nav-section">增值服务</div>
+        <a href="/services" class="nav-item {% if request.path == '/services' %}active{% endif %}">
+            <span class="nav-icon">🔧</span> 技术服务
+        </a>
+        <a href="/traceability" class="nav-item {% if request.path == '/traceability' %}active{% endif %}">
+            <span class="nav-icon">🔍</span> 产品溯源
+        </a>
+        <a href="/analysis" class="nav-item {% if request.path == '/analysis' %}active{% endif %}">
+            <span class="nav-icon">📈</span> 数据分析
+        </a>
+    </div>
+
+    <!-- 主内容区 -->
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

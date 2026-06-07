@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 490" width="100%">
+<style>
+  .t { font: 500 14px sans-serif; text-anchor: middle; fill: #2c3e50; }
+  .ts { font: 400 12px sans-serif; text-anchor: middle; fill: #7f8c8d; }
+  .bh { font: 500 13px sans-serif; text-anchor: middle; fill: #1a5632; }
+  .box-outer { fill: #e8f5e9; stroke: #2d8a4e; stroke-width: 1; rx: 12; }
+  .box-mod { fill: #ffffff; stroke: #2d8a4e; stroke-width: 0.8; rx: 8; }
+  .box-source { fill: #e3f2fd; stroke: #3498db; stroke-width: 0.8; rx: 8; }
+  .box-display { fill: #fff3e0; stroke: #e67e22; stroke-width: 0.8; rx: 8; }
+</style>
+<text x="340" y="32" class="t">智慧稻虾种养MIS系统 — 分层架构</text>
+<text x="340" y="50" class="ts">底层田间数据 → 系统五大模块 → 前端网页展示</text>
+
+<!-- 底层：数据来源 -->
+<text x="340" y="82" class="bh">数据来源层</text>
+<rect x="30" y="92" width="90" height="44" class="box-source"/>
+<text x="75" y="112" class="t" style="font-size:12px;">📡 田间传感器</text>
+<text x="75" y="128" class="ts">水温/溶氧/pH</text>
+<rect x="140" y="92" width="90" height="44" class="box-source"/>
+<text x="185" y="112" class="t" style="font-size:12px;">🌤️ 气象API</text>
+<text x="185" y="128" class="ts">温度/降雨/风速</text>
+<rect x="250" y="92" width="90" height="44" class="box-source"/>
+<text x="295" y="112" class="t" style="font-size:12px;">📱 农户小程序</text>
+<text x="295" y="128" class="ts">工单/上报数据</text>
+<rect x="360" y="92" width="90" height="44" class="box-source"/>
+<text x="405" y="112" class="t" style="font-size:12px;">🛒 电商平台</text>
+<text x="405" y="128" class="ts">淘宝/京东/拼多多</text>
+<rect x="470" y="92" width="90" height="44" class="box-source"/>
+<text x="515" y="112" class="t" style="font-size:12px;">📦 物流系统</text>
+<text x="515" y="128" class="ts">快递/配送状态</text>
+<rect x="580" y="92" width="80" height="44" class="box-source"/>
+<text x="620" y="112" class="t" style="font-size:12px;">🗄️ 历史数据</text>
+<text x="620" y="128" class="ts">SQLite数据库</text>
+
+<!-- 箭头 -->
+<line x1="75" y1="142" x2="340" y2="188" stroke="#2d8a4e" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="185" y1="142" x2="340" y2="188" stroke="#2d8a4e" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="295" y1="142" x2="340" y2="188" stroke="#2d8a4e" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="405" y1="142" x2="340" y2="188" stroke="#2d8a4e" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="515" y1="142" x2="340" y2="188" stroke="#2d8a4e" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="620" y1="142" x2="340" y2="188" stroke="#2d8a4e" stroke-width="0.6" stroke-dasharray="4,3"/>
+
+<!-- 中间层：MIS系统核心模块 -->
+<text x="340" y="182" class="bh">MIS系统核心模块层  (Python + Flask + SQLite)</text>
+<rect x="20" y="192" width="640" height="130" class="box-outer"/>
+<!-- 6个模块 -->
+<rect x="40" y="208" width="90" height="56" class="box-mod"/>
+<text x="85" y="230" class="t" style="font-size:12px;">🌾 生产管理</text>
+<text x="85" y="246" class="ts">环境监测/预警</text>
+<text x="85" y="260" class="ts">增氧提醒/捕捞</text>
+<rect x="150" y="208" width="90" height="56" class="box-mod"/>
+<text x="195" y="230" class="t" style="font-size:12px;">📦 订单库存</text>
+<text x="195" y="246" class="ts">多平台汇总</text>
+<text x="195" y="260" class="ts">库存预警</text>
+<rect x="260" y="208" width="90" height="56" class="box-mod"/>
+<text x="305" y="230" class="t" style="font-size:12px;">👥 客户管理</text>
+<text x="305" y="246" class="ts">B/C端分类</text>
+<text x="305" y="260" class="ts">消费画像</text>
+<rect x="370" y="208" width="90" height="56" class="box-mod"/>
+<text x="415" y="230" class="t" style="font-size:12px;">🔧 技术服务</text>
+<text x="415" y="246" class="ts">工单管理</text>
+<text x="415" y="260" class="ts">农户支持</text>
+<rect x="480" y="208" width="90" height="56" class="box-mod"/>
+<text x="525" y="230" class="t" style="font-size:12px;">🔍 产品溯源</text>
+<text x="525" y="246" class="ts">批次追踪</text>
+<text x="525" y="260" class="ts">检测报告</text>
+<rect x="570" y="208" width="72" height="56" class="box-mod"/>
+<text x="606" y="230" class="t" style="font-size:12px;">📈 数据分析</text>
+<text x="606" y="246" class="ts">销量分析</text>
+<text x="606" y="260" class="ts">备货建议</text/>
+
+<!-- 箭头：系统层 → 展示层 -->
+<line x1="85" y1="332" x2="170" y2="370" stroke="#e67e22" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="195" y1="332" x2="260" y2="370" stroke="#e67e22" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="305" y1="332" x2="340" y2="370" stroke="#e67e22" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="415" y1="332" x2="420" y2="370" stroke="#e67e22" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="525" y1="332" x2="500" y2="370" stroke="#e67e22" stroke-width="0.6" stroke-dasharray="4,3"/>
+<line x1="606" y1="332" x2="580" y2="370" stroke="#e67e22" stroke-width="0.6" stroke-dasharray="4,3"/>
+
+<!-- 顶层：前端展示 -->
+<text x="340" y="364" class="bh">前端展示层</text>
+<rect x="20" y="374" width="640" height="60" fill="#fff3e0" stroke="#e67e22" stroke-width="1" rx="12"/>
+<rect x="50" y="386" width="100" height="36" fill="white" stroke="#e67e22" stroke-width="0.6" rx="6"/>
+<text x="100" y="402" class="t" style="font-size:12px;">📊 系统首页</text>
+<text x="100" y="414" class="ts">仪表盘/预警</text>
+<rect x="170" y="386" width="100" height="36" fill="white" stroke="#e67e22" stroke-width="0.6" rx="6"/>
+<text x="220" y="402" class="t" style="font-size:12px;">🌾 生产管理</text>
+<text x="220" y="414" class="ts">数据/预警</text>
+<rect x="290" y="386" width="100" height="36" fill="white" stroke="#e67e22" stroke-width="0.6" rx="6"/>
+<text x="340" y="402" class="t" style="font-size:12px;">📦 订单库存</text>
+<text x="340" y="414" class="ts">订单/库存</text>
+<rect x="410" y="386" width="100" height="36" fill="white" stroke="#e67e22" stroke-width="0.6" rx="6"/>
+<text x="460" y="402" class="t" style="font-size:12px;">👥 客户管理</text>
+<text x="460" y="414" class="ts">档案/分析</text>
+<rect x="530" y="386" width="100" height="36" fill="white" stroke="#e67e22" stroke-width="0.6" rx="6"/>
+<text x="580" y="402" class="t" style="font-size:12px;">📈 数据分析</text>
+<text x="580" y="414" class="ts">图表/洞察</text>
+
+<!-- 底部说明 -->
+<line x1="30" y1="442" x2="130" y2="442" stroke="#2d8a4e" stroke-width="1.2"/>
+<text x="32" y="454" class="ts">■ 数据采集流向</text>
+<line x1="200" y1="442" x2="300" y2="442" stroke="#e67e22" stroke-width="1.2" stroke-dasharray="6,3"/>
+<text x="202" y="454" class="ts">-- 模块输出流向</text>
+<text x="340" y="470" class="ts" style="fill:#1a5632;font-weight:500;">技术选型：Python 3.13 + Flask 3.1 + SQLite + Pandas + Chart.js</text>
+
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="#2d8a4e" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+</svg>

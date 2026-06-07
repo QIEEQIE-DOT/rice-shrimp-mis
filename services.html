@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}技术服务 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🔧 技术服务管理</h1>
+        <span class="breadcrumb">增值服务 / 技术服务</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新</button>
+        <a href="/api/export/services" class="btn btn-outline btn-sm">📥 导出CSV</a>
+    </div>
+</div>
+
+<!-- 服务统计 -->
+<div class="stat-cards">
+    <div class="stat-card">
+        <div class="stat-icon green">📋</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.total }}</div>
+            <div class="stat-label">工单总数</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange">⏳</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.pending }}</div>
+            <div class="stat-label">待处理工单</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue">✅</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ stats.completed }}</div>
+            <div class="stat-label">已完成工单</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon purple">📊</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ type_dist|length }}</div>
+            <div class="stat-label">服务类型</div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-2">
+    <!-- 服务类型分布 -->
+    <div class="card">
+        <div class="card-header">📊 服务类型分布</div>
+        <div class="card-body">
+            <table class="data-table">
+                <thead><tr><th>服务类型</th><th>工单数</th></tr></thead>
+                <tbody>
+                    {% for t in type_dist %}
+                    <tr>
+                        <td>{{ t['服务类型'] }}</td>
+                        <td><span class="badge badge-info">{{ t['cnt'] }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 待处理工单 -->
+    <div class="card">
+        <div class="card-header">⏳ 待处理工单</div>
+        <div class="card-body">
+            {% set pending_list = services | selectattr('处理状态', 'in', ['待受理','处理中']) | list %}
+            {% if pending_list %}
+            <table class="data-table">
+                <thead><tr><th>工单号</th><th>服务类型</th><th>农户</th><th>状态</th></tr></thead>
+                <tbody>
+                    {% for s in pending_list %}
+                    <tr class="row-warning">
+                        <td>{{ s['工单编号'] }}</td>
+                        <td>{{ s['服务类型'] }}</td>
+                        <td>{{ s['农户姓名'] }}</td>
+                        <td><span class="badge badge-warning">{{ s['处理状态'] }}</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="text-align:center;padding:20px;color:var(--primary);">✅ 无待处理工单</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- 全部工单 -->
+<div class="card">
+    <div class="card-header">
+        <span>📋 技术服务工单 ({{ services|length }} 条)</span>
+        <div class="search-box">
+            <input type="text" placeholder="搜索农户/服务类型/区域..." onkeyup="filterTable('svcTable', this.value)">
+        </div>
+    </div>
+    <div class="card-body scrollable" style="max-height:500px;">
+        <table class="data-table" id="svcTable">
+            <thead>
+                <tr>
+                    <th>工单编号</th><th>提交时间</th><th>渠道</th><th>服务类型</th>
+                    <th>农户姓名</th><th>联系电话</th><th>所属区域</th><th>塘口数</th>
+                    <th>问题描述</th><th>处理状态</th><th>处理人</th><th>处理结果</th><th>满意度</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in services %}
+                <tr class="{% if s['处理状态'] in ['待受理','处理中'] %}row-warning{% endif %}">
+                    <td><strong>{{ s['工单编号'] }}</strong></td>
+                    <td>{{ s['提交时间'] }}</td>
+                    <td>{{ s['提交渠道'] }}</td>
+                    <td>{{ s['服务类型'] }}</td>
+                    <td>{{ s['农户姓名'] }}</td>
+                    <td>{{ s['联系电话'] }}</td>
+                    <td>{{ s['所属区域'] }}</td>
+                    <td>{{ s['塘口数量_亩'] }}亩</td>
+                    <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s['问题描述'] }}</td>
+                    <td>
+                        {% if s['处理状态'] == '已完成' %}
+                        <span class="badge badge-success">已完成</span>
+                        {% elif s['处理状态'] == '处理中' %}
+                        <span class="badge badge-warning">处理中</span>
+                        {% elif s['处理状态'] == '待受理' %}
+                        <span class="badge badge-danger">待受理</span>
+                        {% else %}
+                        <span class="badge badge-secondary">已关闭</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ s['处理人'] }}</td>
+                    <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ s['处理结果'] }}</td>
+                    <td>
+                        {% if s['满意度评分'] >= 4 %}
+                        ⭐{{ s['满意度评分'] }}
+                        {% elif s['满意度评分'] >= 3 %}
+                        ⭐{{ s['满意度评分'] }}
+                        {% else %}
+                        {{ s['满意度评分'] }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable(tableId, keyword) {
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(keyword.toLowerCase()) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

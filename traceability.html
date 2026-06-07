@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}产品溯源 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>🔍 产品溯源管理</h1>
+        <span class="breadcrumb">增值服务 / 产品溯源</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+        <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新</button>
+        <a href="/api/export/traceability" class="btn btn-outline btn-sm">📥 导出CSV</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <span>📋 产品溯源档案 ({{ traces|length }} 条)</span>
+        <div class="search-box">
+            <input type="text" placeholder="搜索商品/批次/塘口..." onkeyup="filterTable('traceTable', this.value)">
+        </div>
+    </div>
+    <div class="card-body scrollable" style="max-height:550px;">
+        <table class="data-table" id="traceTable">
+            <thead>
+                <tr>
+                    <th>溯源编号</th><th>商品名称</th><th>批次号</th><th>生产塘口</th>
+                    <th>种苗来源</th><th>投苗日期</th><th>养殖周期</th><th>饲料品牌</th>
+                    <th>用药记录</th><th>检测报告</th><th>检测结果</th>
+                    <th>捕捞日期</th><th>加工方式</th><th>质检员</th><th>发货日期</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in traces %}
+                <tr>
+                    <td><strong>{{ t['溯源编号'] }}</strong></td>
+                    <td>{{ t['商品名称'] }}</td>
+                    <td><code>{{ t['批次号'] }}</code></td>
+                    <td>{{ t['生产塘口'] }}</td>
+                    <td>{{ t['种苗来源'] }}</td>
+                    <td>{{ t['投苗日期'] }}</td>
+                    <td>{{ t['养殖周期_天'] }}天</td>
+                    <td>{{ t['饲料品牌'] }}</td>
+                    <td>{{ t['用药记录'] }}</td>
+                    <td>{{ t['检测报告编号'] }}</td>
+                    <td>
+                        {% if t['检测结果'] == '优等' %}
+                        <span class="badge badge-success">⭐ 优等</span>
+                        {% else %}
+                        <span class="badge badge-info">合格</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ t['捕捞日期'] }}</td>
+                    <td>{{ t['加工方式'] }}</td>
+                    <td>{{ t['质检员'] }}</td>
+                    <td>{{ t['发货日期'] }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- 溯源流程说明 -->
+<div class="card">
+    <div class="card-header">📖 溯源流程图</div>
+    <div class="card-body">
+        <div style="display:flex;align-items:center;justify-content:space-around;padding:20px;flex-wrap:wrap;gap:12px;">
+            <div style="text-align:center;padding:16px;background:#e8f5e9;border-radius:10px;min-width:100px;">
+                <div style="font-size:28px;">🐣</div>
+                <div style="font-weight:600;margin-top:4px;">种苗投放</div>
+                <div style="font-size:11px;color:var(--text-secondary);">记录来源/日期</div>
+            </div>
+            <div style="font-size:20px;">→</div>
+            <div style="text-align:center;padding:16px;background:#e3f2fd;border-radius:10px;min-width:100px;">
+                <div style="font-size:28px;">🌾</div>
+                <div style="font-weight:600;margin-top:4px;">养殖管理</div>
+                <div style="font-size:11px;color:var(--text-secondary);">饲料/用药/水质</div>
+            </div>
+            <div style="font-size:20px;">→</div>
+            <div style="text-align:center;padding:16px;background:#fff3e0;border-radius:10px;min-width:100px;">
+                <div style="font-size:28px;">🔬</div>
+                <div style="font-weight:600;margin-top:4px;">质量检测</div>
+                <div style="font-size:11px;color:var(--text-secondary);">检测报告/结果</div>
+            </div>
+            <div style="font-size:20px;">→</div>
+            <div style="text-align:center;padding:16px;background:#f3e5f5;border-radius:10px;min-width:100px;">
+                <div style="font-size:28px;">🎣</div>
+                <div style="font-weight:600;margin-top:4px;">捕捞加工</div>
+                <div style="font-size:11px;color:var(--text-secondary);">日期/加工方式</div>
+            </div>
+            <div style="font-size:20px;">→</div>
+            <div style="text-align:center;padding:16px;background:#e8f5e9;border-radius:10px;min-width:100px;">
+                <div style="font-size:28px;">📦</div>
+                <div style="font-weight:600;margin-top:4px;">发货出库</div>
+                <div style="font-size:11px;color:var(--text-secondary);">批次/溯源二维码</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterTable(tableId, keyword) {
+    const rows = document.querySelectorAll('#' + tableId + ' tbody tr');
+    rows.forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(keyword.toLowerCase()) ? '' : 'none';
+    });
+}
+</script>
+{% endblock %}

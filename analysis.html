@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}数据分析 - 智慧稻虾种养MIS{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>📈 销量数据分析</h1>
+        <span class="breadcrumb">增值服务 / 数据分析</span>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="location.reload()">🔄 刷新</button>
+</div>
+
+<div class="grid-2">
+    <!-- 产品销量排名 -->
+    <div class="card">
+        <div class="card-header">🏆 产品销量排名</div>
+        <div class="card-body scrollable" style="max-height:350px;">
+            <table class="data-table">
+                <thead><tr><th>排名</th><th>商品名称</th><th>类别</th><th>订单数</th><th>总销量</th><th>总销售额</th></tr></thead>
+                <tbody>
+                    {% for p in product_rank %}
+                    <tr>
+                        <td><strong>#{{ loop.index }}</strong></td>
+                        <td>{{ p['商品名称'] }}</td>
+                        <td>{{ p['商品类别'] }}</td>
+                        <td>{{ p['订单数'] }}</td>
+                        <td><span class="badge badge-success">{{ p['总销量'] }}</span></td>
+                        <td><strong>¥{{ "%.0f"|format(p['总销售额']) }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 平台对比 -->
+    <div class="card">
+        <div class="card-header">🛒 平台销售对比</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="platformCompareChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 周末 vs 工作日分析 -->
+    <div class="card">
+        <div class="card-header">📅 周末 vs 工作日销量对比</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="weekendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 时段分布 -->
+    <div class="card">
+        <div class="card-header">⏰ 订单时段分布</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="hourChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 省份分布 -->
+    <div class="card">
+        <div class="card-header">🗺️ 销售省份TOP10</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="provinceChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 每日销售趋势 -->
+    <div class="card">
+        <div class="card-header">📈 每日销售趋势</div>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="dailyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 分析洞察 -->
+<div class="card">
+    <div class="card-header">💡 数据分析洞察</div>
+    <div class="card-body">
+        {% set weekend_total = weekend_analysis | sum(attribute='周末销量') %}
+        {% set weekday_total = weekend_analysis | sum(attribute='工作日销量') %}
+        <div class="grid-3">
+            <div style="padding:12px;background:#e8f5e9;border-radius:8px;">
+                <strong>📊 周末销量占比</strong>
+                <div style="font-size:20px;font-weight:700;color:var(--primary);">
+                    {{ "%.1f"|format(weekend_total / (weekend_total + weekday_total) * 100) if (weekend_total+weekday_total) > 0 else 0 }}%
+                </div>
+                <div style="font-size:12px;color:var(--text-secondary);">
+                    周末 {{ weekend_total }} 单 vs 工作日 {{ weekday_total }} 单
+                </div>
+            </div>
+            <div style="padding:12px;background:#e3f2fd;border-radius:8px;">
+                <strong>🔍 关键发现</strong>
+                <div style="font-size:13px;margin-top:4px;">
+                    {% for wa in weekend_analysis %}
+                    {% if wa['周末销量'] > wa['工作日销量'] %}
+                    "{{ wa['商品名称'] }}" 周末更畅销<br>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div style="padding:12px;background:#fff3e0;border-radius:8px;">
+                <strong>🎯 运营建议</strong>
+                <div style="font-size:13px;margin-top:4px;">
+                    周末前提前备货热门商品<br>
+                    工作日加大B端推广力度<br>
+                    晚间时段增加直播频次
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// 平台对比图
+new Chart(document.getElementById('platformCompareChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for p in platform_compare %}'{{ p['平台'] }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [
+            { label: '订单数', data: [{% for p in platform_compare %}{{ p['订单数'] }}{% if not loop.last %},{% endif %}{% endfor %}], backgroundColor: '#2d8a4e' },
+            { label: '总销售额(千元)', data: [{% for p in platform_compare %}{{ (p['总金额']/1000)|round(1) }}{% if not loop.last %},{% endif %}{% endfor %}], backgroundColor: '#3498db' }
+        ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+
+// 周末vs工作日
+new Chart(document.getElementById('weekendChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for wa in weekend_analysis %}'{{ wa['商品名称'][:6] }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [
+            { label: '周末销量', data: [{% for wa in weekend_analysis %}{{ wa['周末销量'] }}{% if not loop.last %},{% endif %}{% endfor %}], backgroundColor: '#e67e22' },
+            { label: '工作日销量', data: [{% for wa in weekend_analysis %}{{ wa['工作日销量'] }}{% if not loop.last %},{% endif %}{% endfor %}], backgroundColor: '#3498db' }
+        ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+
+// 时段分布
+new Chart(document.getElementById('hourChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for h in hour_dist %}'{{ h['小时'] }}:00'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{ label: '订单数', data: [{% for h in hour_dist %}{{ h['订单数'] }}{% if not loop.last %},{% endif %}{% endfor %}], borderColor: '#2d8a4e', backgroundColor: 'rgba(45,138,78,0.1)', fill: true, tension: 0.4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+
+// 省份分布
+new Chart(document.getElementById('provinceChart'), {
+    type: 'bar',
+    data: {
+        labels: [{% for pa in province_analysis %}'{{ pa['收货省份'] }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{ label: '销售额(元)', data: [{% for pa in province_analysis %}{{ pa['总金额'] }}{% if not loop.last %},{% endif %}{% endfor %}], backgroundColor: '#9b59b6' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { position: 'bottom' } } }
+});
+
+// 每日趋势
+new Chart(document.getElementById('dailyTrendChart'), {
+    type: 'line',
+    data: {
+        labels: [{% for d in daily_summary %}'{{ d['日期'][-5:] }}'{% if not loop.last %},{% endif %}{% endfor %}],
+        datasets: [{ label: '销售额(元)', data: [{% for d in daily_summary %}{{ d['销售额'] }}{% if not loop.last %},{% endif %}{% endfor %}], borderColor: '#e67e22', backgroundColor: 'rgba(230,126,34,0.1)', fill: true, tension: 0.4, pointRadius: 3 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}
